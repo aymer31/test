@@ -66,8 +66,8 @@ Avec Docker, préfixer par `docker compose exec api` ou `docker compose exec app
 
 | Exigence | État |
 | --- | --- |
-| RE-01, RE-02 : recherche, filtres, tri | Fait |
-| RE-03 : page publique d'un tournoi | Fait, sans participants ni tableau |
-| RE-04 : archives | Fait, en avance sur le lot 5 |
-| EV-07 : jeux modifiables sans toucher au code | Fait |
+| RE-01, RE-02 : recherche, filtres, tri | en cours |
+| RE-03 : page publique d'un tournoi | en cours|
+| RE-04 : archives | en cours |
+| EV-07 : jeux modifiables sans toucher au code | en cours |
 | EV-01 à EV-04 : création d'un événement | Étape suivante |
