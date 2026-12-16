@@ -1,0 +1,35 @@
+# Jeux, thèmes et plateformes proposés aux organisateurs (exigence EV-07).
+# Après une modification : php bin/console app:catalog:import
+# La clé (« yu-gi-oh ») sert d'identifiant : ne pas la changer une fois en service.
+pokemon:
+    name: Pokémon
+    themes:
+        standard: Standard
+        etendu: Étendu
+        toutes-extensions: Toutes extensions confondues
+    platforms:
+        tcg-live: Pokémon TCG Live
+        tcg-pocket: Pokémon TCG Pocket
+        presentiel: En présentiel
+
+yu-gi-oh:
+    name: Yu-Gi-Oh!
+    themes:
+        standard: Standard
+        illimite: Illimité
+    platforms:
+        master-duel: Master Duel
+        duel-links: Duel Links
+        presentiel: En présentiel
+
+magic:
+    name: Magic
+    themes:
+        standard: Standard
+        modern: Modern
+        pauper: Pauper
+        commander: Commander
+    platforms:
+        arena: Magic Arena
+        mtgo: Magic Online
+        presentiel: En présentiel

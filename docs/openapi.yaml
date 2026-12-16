@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: API Tournois
+  version: 0.1.0
+  description: >
+    Contrat entre le serveur PHP et le client TypeScript.
+    Après une modification, lancer « npm run api:types » dans app/.
+servers:
+  - url: /api/v1
+paths:
+  /games:
+    get:
+      summary: Jeux, thèmes et plateformes
+      operationId: listGames
+      responses:
+        '200':
+          description: Catalogue
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Game' }
+  /tournaments:
+    get:
+      summary: Rechercher des tournois
+      description: Les brouillons et les tournois annulés n'apparaissent jamais.
+      operationId: searchTournaments
+      parameters:
+        - { name: q, in: query, description: 'Nom, jeu, thème ou plateforme', schema: { type: string, maxLength: 100 } }
+        - { name: scope, in: query, description: 'Tournois non terminés (active) ou archives (finished)', schema: { type: string, enum: [active, finished], default: active } }
+        - { name: game, in: query, description: Identifiant du jeu, schema: { type: string } }
+        - { name: platform, in: query, description: Identifiant de la plateforme, schema: { type: string } }
+        - { name: access, in: query, schema: { $ref: '#/components/schemas/Access' } }
+        - { name: status, in: query, description: 'Ne s''applique pas aux archives', schema: { type: string, enum: [open, ready, running] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: 20 tournois par page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TournamentPage' }
+        '400':
+          description: Critère invalide
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tournaments/{id}:
+    get:
+      summary: Informations et règles d'un tournoi
+      operationId: getTournament
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Tournoi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tournament' }
+        '404':
+          description: Tournoi inexistant ou encore en brouillon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    Access:
+      type: string
+      enum: [free, whitelist]
+    Status:
+      type: string
+      enum: [open, ready, running, finished, cancelled]
+    Option:
+      type: object
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+    Game:
+      type: object
+      required: [slug, name, themes, platforms]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        themes: { type: array, items: { $ref: '#/components/schemas/Option' } }
+        platforms: { type: array, items: { $ref: '#/components/schemas/Option' } }
+    TournamentSummary:
+      type: object
+      required: [id, name, game, theme, platform, startsAt, maxPlayers, access, status]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        game: { $ref: '#/components/schemas/Option' }
+        theme: { type: string }
+        platform: { type: string }
+        startsAt: { type: string, format: date-time }
+        maxPlayers: { type: integer }
+        access: { $ref: '#/components/schemas/Access' }
+        status: { $ref: '#/components/schemas/Status' }
+    Tournament:
+      allOf:
+        - $ref: '#/components/schemas/TournamentSummary'
+        - type: object
+          required: [presentation, rules, deckListRequired]
+          properties:
+            presentation: { type: string }
+            rules: { type: string }
+            deckListRequired: { type: boolean }
+    TournamentPage:
+      type: object
+      required: [items, total, page, pageCount]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/TournamentSummary' } }
+        total: { type: integer }
+        page: { type: integer }
+        pageCount: { type: integer }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, fields]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }

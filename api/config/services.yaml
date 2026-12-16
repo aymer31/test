@@ -1,0 +1,21 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Enum/'
+            - '../src/Kernel.php'
+
+    App\Catalog\CatalogImporter:
+        arguments:
+            $file: '%kernel.project_dir%/data/games.yaml'
+
+when@test:
+    services:
+        # Pas de journal pendant les tests.
+        logger:
+            class: Psr\Log\NullLogger
